@@ -1,1 +1,17 @@
+Images paires et impaires : Avec deux images et les modes DPDPDPDP, les trames impaires (mode D) lisent l'index après la libération : elles montrent l'image qu'on vient de peindre, donc la trame t elle-même, aux positions 10, 30, 50 et 70 mm pour les trames 1, 3, 5 et 7. Les trames paires (mode P) lisent l'index avant la libération : (prochaine + n − 1) % n désigne alors l'image de la trame d'avant, et elles montrent la trame t − 1. Les positions montrées sont donc 10, 10, 30, 30, 50, 50, 70, 70, alors que la caméra avance de 10 mm à chaque trame. Les sauts valent 0 mm sur les trames paires (l'image ne bouge pas) et 20 mm sur les trames impaires (elle rattrape deux pas d'un coup) : SAUT MIN 0, SAUT MAX 20, TREMBLE OUI. La moyenne reste de 10 mm par trame, mais le mouvement est saccadé, ce qui ressemble à un léger tremblement et non à un bogue.
 
+Avec une seule image : Voici la sortie avec n égal à 1, mêmes trames, mêmes modes, même position de départ et même pas :
+1 10 -
+2 20 10
+3 30 10
+4 40 10
+5 50 10
+6 60 10
+7 70 10
+8 80 10
+SAUT MIN 10
+SAUT MAX 10
+TREMBLE NON
+Avec une seule image, l'emplacement soumis est toujours le même, quel que soit le mode : (prochaine + 1 − 1) % 1 vaut toujours 0, et la seule image contient toujours la trame qu'on vient de peindre. Les sauts valent tous 10 mm, le mouvement est régulier, et la faute est invisible. C'est pourquoi le simulateur, qui tourne avec une seule image, ne la montre jamais.
+
+La bonne lecture : Il faut lire l'index de la dernière image relâchée après ReleaseImage. C'est ReleaseImage qui avance la prochaine image : après lui, (prochaine + n − 1) % n désigne l'image qu'on vient de peindre. Avant lui, la prochaine image est encore celle qu'on a empruntée, et le même calcul désigne l'image de la trame d'avant. Un décalage constant d'une trame ne ferait pas trembler l'image : ce qui fait trembler, c'est l'alternance entre une lecture juste et une lecture en retard d'une trame, comme ici une trame sur deux.
