@@ -1,1 +1,10 @@
+La relation : Chaque emprunt réussi doit finir par une libération, donc REUSSIES doit égaler LIBERATIONS, et ECART = REUSSIES − LIBERATIONS doit valoir 0 à la fin de chaque trame. Comme la chaîne ne prête qu'une image à la fois, ECART ne peut valoir que 0 ou 1 : s'il vaut 1, une image est encore empruntée. Dans ce cas, tous les emprunts suivants sont refusés, donc REFUSEES grandit à chaque trame et plus aucune trame ne dessine. Dans le résultat de l'exercice, ECART vaut 1 : REUSSIES 5, LIBERATIONS 4, REFUSEES 6, et PREMIERE FUITE 5 désigne la trame qui a oublié de rendre l'image. Un refus isolé, comme un second emprunt dans la trame double, ne change pas l'écart : il se compte dans REFUSEES, mais il ne coûte rien à la chaîne.
 
+Mes trois nombres : [À COMPLÉTER avec les compteurs de ta propre boucle de rendu, après une minute d'exécution : REUSSIES = ..., REFUSEES = ..., LIBERATIONS = ..., ECART = ... . Ne recopie que les nombres que ta boucle a réellement affichés.] Pour une boucle saine, on s'attend à REFUSEES 0 et à REUSSIES égal à LIBERATIONS, soit ECART 0. Si REFUSEES est non nul, ou si ECART vaut 1, ta boucle a un chemin qui ne rend pas l'image.
+
+Le chemin qui fuit : [Si ta boucle ne fuit pas, garde cet exemple de chemin qui fuirait ; si elle fuit, remplace-le par le chemin réel de ton code.]
+    if (!chaine.AcquireImage(index)) return;
+    if (!sceneChargee) return;        // sortie anticipée : ReleaseImage n'est jamais appelé
+    Dessiner(index);
+    chaine.ReleaseImage();
+Le premier return est sans danger : il n'a rien emprunté. Le second sort après l'emprunt réussi, sans rendre l'image. La chaîne la garde empruntée pour toujours, et toutes les trames suivantes voient leur AcquireImage refusé : l'écran se fige sans aucun message. La correction est de rendre l'image sur chaque chemin de sortie qui suit l'emprunt, par exemple en testant sceneChargee avant d'emprunter, ou en appelant ReleaseImage avant ce return.
