@@ -1,78 +1,136 @@
-// Le panneau ancre au monde : d'ou se lit un panneau fixe au mur ?
+// Le mur qui etouffe : occlusion d'une source derriere un mur perce d'une
+// porte, avec un rayon puis avec trois.
 //
-// Entree : "L C", "px pz nx nz h", P, puis P lignes "x z" (yeux, vus de dessus).
-// Sortie : une ligne par position, LISIBLE k SUR P, puis HAUTEUR_MIN.
+// Entree : "e sx sz", W murs "x1 z1 x2 z2", N positions "lx lz" (cm).
+// Sortie : "i UN b1 v1 c1 TROIS b3 v3 c3" par position, puis SAUT_MAX.
 
-#include <cmath>
-#include <cstdio>
+#include <algorithm>
+#include <cstdlib>
 #include <iostream>
+#include <vector>
+
+namespace {
+
+struct Point {
+    long long x;
+    long long z;
+};
+
+struct Segment {
+    Point a;
+    Point b;
+};
+
+long long Croix(const Point& a, const Point& b, const Point& c) {
+    return (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x);
+}
+
+int Signe(long long v) {
+    return (v > 0) - (v < 0);
+}
+
+// c est aligne avec le segment [a, b] : est-il entre ses bouts ?
+bool DansLaBoite(const Point& a, const Point& b, const Point& c) {
+    return std::min(a.x, b.x) <= c.x && c.x <= std::max(a.x, b.x) && std::min(a.z, b.z) <= c.z &&
+           c.z <= std::max(a.z, b.z);
+}
+
+// Les segments se coupent ou se touchent, meme par un bout ou en etant alignes.
+bool SeTouchent(const Segment& s, const Segment& t) {
+    const int d1 = Signe(Croix(t.a, t.b, s.a));
+    const int d2 = Signe(Croix(t.a, t.b, s.b));
+    const int d3 = Signe(Croix(s.a, s.b, t.a));
+    const int d4 = Signe(Croix(s.a, s.b, t.b));
+    if (d1 * d2 < 0 && d3 * d4 < 0) {
+        return true;
+    }
+    if (d1 == 0 && DansLaBoite(t.a, t.b, s.a)) {
+        return true;
+    }
+    if (d2 == 0 && DansLaBoite(t.a, t.b, s.b)) {
+        return true;
+    }
+    if (d3 == 0 && DansLaBoite(s.a, s.b, t.a)) {
+        return true;
+    }
+    if (d4 == 0 && DansLaBoite(s.a, s.b, t.b)) {
+        return true;
+    }
+    return false;
+}
+
+}  // namespace
 
 int main() {
-    long long l = 0;
-    long long c = 1;
-    std::cin >> l >> c;
-    long long px = 0;
-    long long pz = 0;
-    long long nx = 0;
-    long long nz = 0;
-    long long h = 0;
-    std::cin >> px >> pz >> nx >> nz >> h;
-    long long positions = 0;
-    std::cin >> positions;
+    long long ecart = 0;
+    Point source = {0, 0};
+    std::cin >> ecart >> source.x >> source.z;
 
-    const double pi = 3.14159265358979323846;
-    const double densite = static_cast<double>(l) / static_cast<double>(c);
-    const double angle_minimal = 20.0 / densite;
-
-    long long lisibles = 0;
-    bool a_une_distance = false;
-    double distance_max = 0.0;  // la plus grande distance retenue, lisible ou non
-
-    for (long long i = 1; i <= positions; ++i) {
-        long long x = 0;
-        long long z = 0;
-        if (!(std::cin >> x >> z)) {
+    long long nombre_de_murs = 0;
+    std::cin >> nombre_de_murs;
+    std::vector<Segment> murs;
+    for (long long i = 0; i < nombre_de_murs; ++i) {
+        Segment mur = {{0, 0}, {0, 0}};
+        if (!(std::cin >> mur.a.x >> mur.a.z >> mur.b.x >> mur.b.z)) {
             break;
         }
-        const long long vx = x - px;
-        const long long vz = z - pz;
-
-        // Derriere le panneau, ou dans son plan : produit scalaire negatif ou nul.
-        if (vx * nx + vz * nz <= 0) {
-            std::printf("%lld DOS\n", i);
-            continue;
-        }
-        const long long carre = vx * vx + vz * vz;
-        const double d = std::sqrt(static_cast<double>(carre));
-        if (carre < 250000) {  // a moins de 500 mm : on compare les carres, en entiers
-            std::printf("%lld %lld TROP_PRES\n", i, std::llround(d));
-            continue;
-        }
-
-        const double angle = 2.0 * std::atan(static_cast<double>(h) / (2.0 * d)) * 180.0 / pi;
-        const double pixels = angle * densite;
-        const char* verdict = "LISIBLE";
-        if (pixels < 12.0) {
-            verdict = "ILLISIBLE";
-        } else if (pixels < 20.0) {
-            verdict = "PENIBLE";
-        } else {
-            ++lisibles;
-        }
-        std::printf("%lld %lld %.1f %s\n", i, std::llround(d), pixels, verdict);
-
-        if (!a_une_distance || d > distance_max) {
-            a_une_distance = true;
-            distance_max = d;
-        }
+        murs.push_back(mur);
     }
 
-    std::printf("LISIBLE %lld SUR %lld\n", lisibles, positions);
-    if (!a_une_distance) {
-        std::printf("HAUTEUR_MIN AUCUNE\n");
-    } else {
-        const double minimale = 2.0 * distance_max * std::tan(angle_minimal * pi / 180.0 / 2.0);
-        std::printf("HAUTEUR_MIN %lld\n", static_cast<long long>(std::ceil(minimale)));
+    // Trois cibles : la source, puis la source decalee de e en x, puis en z.
+    const Point cibles[3] = {source, {source.x + ecart, source.z}, {source.x, source.z + ecart}};
+
+    long long n = 0;
+    std::cin >> n;
+    long long precedent_v1 = 0;
+    long long precedent_v3 = 0;
+    long long saut_un = 0;
+    long long saut_trois = 0;
+
+    for (long long i = 1; i <= n; ++i) {
+        Point auditeur = {0, 0};
+        if (!(std::cin >> auditeur.x >> auditeur.z)) {
+            break;
+        }
+
+        long long bloques = 0;
+        long long b1 = 0;
+        for (int r = 0; r < 3; ++r) {
+            const Segment rayon = {auditeur, cibles[r]};
+            bool bloque = false;
+            for (const Segment& mur : murs) {
+                if (SeTouchent(rayon, mur)) {
+                    bloque = true;
+                    break;
+                }
+            }
+            if (bloque) {
+                ++bloques;
+                if (r == 0) {
+                    b1 = 1;
+                }
+            }
+        }
+
+        // En milliemes : le volume baisse de 70 %, la coupure de 90 % a un rayon.
+        const long long v1 = 1000 - 700 * b1;
+        const long long c1 = 1000 - 900 * b1;
+        // A trois rayons : occlusion b3 / 3 pour le volume (arrondi au plus proche),
+        // et 300 par rayon bloque pour la coupure.
+        const long long v3 = (2 * (3000 - 700 * bloques) + 3) / 6;
+        const long long c3 = 1000 - 300 * bloques;
+
+        std::cout << i << " UN " << b1 << ' ' << v1 << ' ' << c1 << " TROIS " << bloques << ' '
+                  << v3 << ' ' << c3 << '\n';
+
+        if (i > 1) {
+            saut_un = std::max(saut_un, std::llabs(v1 - precedent_v1));
+            saut_trois = std::max(saut_trois, std::llabs(v3 - precedent_v3));
+        }
+        precedent_v1 = v1;
+        precedent_v3 = v3;
     }
+
+    std::cout << "SAUT_MAX UN " << saut_un << " TROIS " << saut_trois << '\n';
     return 0;
 }
