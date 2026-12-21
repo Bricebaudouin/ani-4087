@@ -1,0 +1,5 @@
+Avec la borne : de 50 à 150 ms, mon partenaire voit la personne continuer d'avancer, de 60 à 180 mm. Ensuite elle reste arrêtée à 180 mm jusqu'à 1000 ms. À partir de 1100 ms, le silence dépasse le délai de 1000 ms et elle n'est plus affichée, jusqu'à 2000 ms.
+
+Sans la borne : la personne continue de glisser à 1,2 m par seconde tant qu'on calcule sa position. Elle est encore dans la salle à 1600 ms (1920 mm) et apparaît dehors à 1700 ms (2040 mm). Elle franchit la limite de 2000 mm vers 1667 ms, et se trouve à 2400 mm à 2000 ms.
+
+Plausible : une tête arrêtée reste plausible, car une personne peut réellement s'immobiliser, alors qu'une tête qui glisse sans fin finit par traverser les murs, ce que personne ne fait. On finit par la retirer parce qu'un long silence signifie qu'on ne sait plus où elle est, ni même si elle est encore là : personne n'annonce son départ.

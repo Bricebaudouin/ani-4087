@@ -1,0 +1,5 @@
+Le silence : on retire un hôte par son âge parce que personne ne nous dit qu'il est parti. Un câble débranché, un WiFi coupé ou une application fermée brutalement n'envoient aucun message de départ. La seule preuve de présence est qu'une balise continue d'arriver.
+
+Le délai : la dernière balise de B02 date de 1400 ms et il n'est retiré qu'à 4500 ms, soit 3100 ms plus tard. C'est plus que T = 3000 ms parce que le retrait exige un âge strictement supérieur à T (à 4400 ms, l'âge vaut exactement 3000 et B02 est encore listé) et qu'il n'est vérifié qu'à l'arrivée d'un événement, ici le suivant à 4500 ms.
+
+Le diagnostic : j'essaie d'abord une connexion directe en saisissant à la main l'adresse IP de l'hôte. Si elle fonctionne, le code de jeu et le chemin réseau direct sont bons, et le soupçon porte sur la diffusion, bloquée par le réseau, ou sur le port de découverte. Si elle échoue aussi, je vérifie le pare-feu et que les deux machines sont sur le même réseau, puis je lance l'hôte et le client sur une seule machine pour tester le code sans le réseau.
